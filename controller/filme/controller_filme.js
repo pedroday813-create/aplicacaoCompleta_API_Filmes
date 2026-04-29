@@ -1,5 +1,5 @@
 /********************************************************************************
- * Objetivo: Arquivo respnsavel pela validacao, tratamento e manipulacao de dados para o CRUD de filmes
+ * Objetivo: Arquivo responsavel pela validacao, tratamento e manipulacao de dados para o CRUD de filmes
  * data: 17/04/2026
  * Autor: Pedro Rodrigues Cruz
  * versao: 1.0
@@ -7,6 +7,7 @@
 
 const config_message = require('../modulo/configMessages.js')
 const filmeDAO = require('../../model/DAO/filme/filme.js')
+
 
 const obterValorCampo = function(dados, listaCampos){
     if(dados == null || typeof(dados) != 'object'){
@@ -141,13 +142,21 @@ const normalizarDecimal = function(valor, maxInteiros, maxDecimais){
 }
 
 
+
+
+
+
+
+//==============================================================================     PRINCIPAL      =================================================================================
+
+
 //funcao para inserir um novo filme no banco de dados
-const inserirNovoFilme = async function(filme, ContentType) {
+const inserirNovoFilme = async function(filme, contentType) {
 
     let message = JSON.parse(JSON.stringify(config_message))
 
     try {
-        if (String(ContentType).toUpperCase().includes('APPLICATION/JSON')) {
+        if (String(contentType).toUpperCase().includes('APPLICATION/JSON')) {
 
             //Se a validacao retornar um objeto, significa que houve um erro na validacao dos dados,
             //caso contrario, o valor retornado e false, e a insercao do filme pode ser realizada
@@ -159,27 +168,69 @@ const inserirNovoFilme = async function(filme, ContentType) {
                 let result = await filmeDAO.insertFilme(filme)
 
                 if (result) { //201
-                    message.DEFAUT_MESSAGE.status = message.SUCESS_CREATED_ITEM.status
-                    message.DEFAUT_MESSAGE.status_code = message.SUCESS_CREATED_ITEM.status_code
-                    message.DEFAUT_MESSAGE.message = message.SUCESS_CREATED_ITEM.message
+                    message.DEFAULT_MESSAGE.status = message.SUCCESS_CREATED_ITEM.status
+                    message.DEFAULT_MESSAGE.status_code = message.SUCCESS_CREATED_ITEM.status_code
+                    message.DEFAULT_MESSAGE.message = message.SUCCESS_CREATED_ITEM.message
                 } else { //500
                     return message.ERROR_INTERNAL_SERVER_MODEL
                 }
 
-                return message.DEFAUT_MESSAGE
+                return message.DEFAULT_MESSAGE
             }
         } else {
             return message.ERROR_CONTENT_TYPE //415
         }
 
     } catch (error) {
+        console.log(error)
         return message.ERROR_INTERNAL_SERVER_CONTROLLER //500
     }
 }
 
 //funcao para atualizar um filme
-const atualizarFilme = async function() {
+const atualizarFilme = async function(filme, id, contentType) {
+    let message = JSON.parse(JSON.stringify(config_message))
 
+    try {
+        if (String(contentType).toUpperCase().includes('APPLICATION/JSON')){
+            let resultBuscarID = await buscarFilme(id)  
+            
+        if(resultBuscarID.status){
+            let validar = await validarDados(filme)
+
+            //validacao de campos obrigatorios par a atualização
+            if(!validar){
+                //ADiciona o atributo ID do filme no JSON para ser enviado ao DAO
+                filme.id = id
+
+                //chama a funcao do DAO para atualizar o filme 
+                let result = await filmeDAO.updateFilme(filme)
+
+                if(result){
+                    message.DEFAULT_MESSAGE.status = message.SUCCESS_UPDATED_ITEM.status
+                    message.DEFAULT_MESSAGE.status_code = message.SUCCESS_UPDATED_ITEM.status_code
+                    message.DEFAULT_MESSAGE.message = message.SUCCESS_UPDATED_ITEM.message
+
+                    return message.DEFAULT_MESSAGE //200
+                }else{
+                    return message.ERROR_INTERNAL_SERVER_MODEL //500
+                }
+            }else{
+                return validar //400
+            }
+
+        }else{
+            return resultBuscarID //400 ou 404 ou 500
+        }
+    
+
+        }else{
+            return message.ERROR_CONTENT_TYPE //415
+        }
+    } catch (error) {
+        console.log(error)
+        return message.ERROR_INTERNAL_SERVER_CONTROLLER //500
+    }
 }
 
 //funcao para retornar todos os filmes
@@ -195,11 +246,11 @@ const listarFilmes = async function() {
 
             //validacao para verificar se existe conteudo no array
             if(result.length > 0){
-                message.DEFAUT_MESSAGE.status = message.SUCESS_RESPONSE.status
-                message.DEFAUT_MESSAGE.status_code = message.SUCESS_RESPONSE.status_code
-                message.DEFAUT_MESSAGE.response.filmes = result
+                message.DEFAULT_MESSAGE.status = message.SUCCESS_RESPONSE.status
+                message.DEFAULT_MESSAGE.status_code = message.SUCCESS_RESPONSE.status_code
+                message.DEFAULT_MESSAGE.response.filmes = result
 
-                return message.DEFAUT_MESSAGE //200
+                return message.DEFAULT_MESSAGE //200
             }else{
                 return message.ERROR_NOT_FOUND //404
             }
@@ -221,18 +272,18 @@ const buscarFilme = async function(id){
     try {
         //validacao para garantir que o ID seja valido
         if(id == null || isNaN(Number(id)) || id == '' || id == undefined){
-            message.ERROR_BAD_REQUEST.fild = '[ID] Invalido'
+            message.ERROR_BAD_REQUEST.field = '[ID] Invalido'
             return message.ERROR_BAD_REQUEST //400
         }else{
             let result = await filmeDAO.selectByIdFilme(id)
 
             if(result){
                 if(result.length > 0){
-                    message.DEFAUT_MESSAGE.status = message.SUCESS_RESPONSE.status
-                    message.DEFAUT_MESSAGE.status_code = message.SUCESS_RESPONSE.status_code
-                    message.DEFAUT_MESSAGE.response.filme = result[0]
+                    message.DEFAULT_MESSAGE.status = message.SUCCESS_RESPONSE.status
+                    message.DEFAULT_MESSAGE.status_code = message.SUCCESS_RESPONSE.status_code
+                    message.DEFAULT_MESSAGE.response.filme = result[0]
                     
-                    return message.DEFAUT_MESSAGE //200
+                    return message.DEFAULT_MESSAGE //200
                 }else{
                     return message.ERROR_NOT_FOUND //404
                 }
@@ -248,7 +299,36 @@ const buscarFilme = async function(id){
 }
 
 //funcao para excluir um filme
-const excluirFilme = async function(){
+const excluirFilme = async function(id){
+    let message = JSON.parse(JSON.stringify(config_message))
+
+    try {
+        if(id == null || isNaN(Number(id)) || id == '' || id == undefined){
+            message.ERROR_BAD_REQUEST.field = '[ID] Invalido'
+            return message.ERROR_BAD_REQUEST //400
+        }else{
+            let resultBuscarID = await buscarFilme(id)
+
+            if(resultBuscarID.status){
+                let result = await filmeDAO.deleteFilme(id)
+
+                if(result){
+                    message.DEFAULT_MESSAGE.status = message.SUCCESS_DELETED_ITEM.status
+                    message.DEFAULT_MESSAGE.status_code = message.SUCCESS_DELETED_ITEM.status_code
+                    message.DEFAULT_MESSAGE.message = message.SUCCESS_DELETED_ITEM.message
+
+                    return message.DEFAULT_MESSAGE //200
+                }else{
+                    return message.ERROR_INTERNAL_SERVER_MODEL //500
+                }
+            }else{
+                return resultBuscarID //400 ou 404 ou 500
+            }
+        }
+    } catch (error) {
+        console.log(error)
+        return message.ERROR_INTERNAL_SERVER_CONTROLLER //500
+    }
 
 }
 
@@ -267,31 +347,31 @@ const validarDados = async function(filme) {
     let capa = normalizarTexto(capaBruta)
 
     if (nome == null || nome.length > 80){
-        message.ERROR_BAD_REQUEST.fild = 'nome invalido'
+        message.ERROR_BAD_REQUEST.field = 'nome invalido'
         return message.ERROR_BAD_REQUEST
 
     }else if(dataLancamento == null){
-        message.ERROR_BAD_REQUEST.fild = 'DATA_LANCAMENTO invalido'
+        message.ERROR_BAD_REQUEST.field = 'DATA_LANCAMENTO invalido'
         return message.ERROR_BAD_REQUEST
     
     }else if(duracao == null){
-        message.ERROR_BAD_REQUEST.fild = 'DURACAO invalido'
+        message.ERROR_BAD_REQUEST.field = 'DURACAO invalido'
         return message.ERROR_BAD_REQUEST
        
     }else if(sinopse == null){
-        message.ERROR_BAD_REQUEST.fild = 'SINOPSE invalido'
+        message.ERROR_BAD_REQUEST.field = 'SINOPSE invalido'
         return message.ERROR_BAD_REQUEST
       
     }else if(campoFoiInformado(avaliacaoBruta) && avaliacao == null){
-        message.ERROR_BAD_REQUEST.fild = 'AVALIACAO invalido'
+        message.ERROR_BAD_REQUEST.field = 'AVALIACAO invalido'
         return message.ERROR_BAD_REQUEST
 
     }else if(valor == null){
-        message.ERROR_BAD_REQUEST.fild = 'VALOR invalido'    
+        message.ERROR_BAD_REQUEST.field = 'VALOR invalido'    
         return message.ERROR_BAD_REQUEST
 
     }else if(campoFoiInformado(capaBruta) && (capa == null || capa.length > 255)){
-        message.ERROR_BAD_REQUEST.fild = 'CAPA invalido'
+        message.ERROR_BAD_REQUEST.field = 'CAPA invalido'
         return message.ERROR_BAD_REQUEST
 
     }else{

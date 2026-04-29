@@ -7,7 +7,7 @@
 
 
 //Padronização de cabeçario para retorno dos EndPoints da APi
-const DEFAUT_MESSAGE = {
+const DEFAULT_MESSAGE = {
     api_description: 'API íra gerenciar o controle de filmes',
     development: 'Desenvolvido por Pedro Rodrigues Cruz',
     version: '1.0.4.26',
@@ -26,7 +26,7 @@ const ERROR_BAD_REQUEST = {
 const ERROR_INTERNAL_SERVER_MODEL = {
     status: false,
     status_code: 500,
-    message: 'Não foi possivel precessar a requisição por conta de erro na API [ERRO NA MODELAGEM DE DADOS].'
+    message: 'Não foi possivel processar a requisição por conta de erro na API [ERRO NA MODELAGEM DE DADOS].'
 }
 
 const ERROR_CONTENT_TYPE = {
@@ -38,7 +38,7 @@ const ERROR_CONTENT_TYPE = {
 const ERROR_INTERNAL_SERVER_CONTROLLER = {
     status: false,
     status_code: 500,
-    message: 'Não foi possivel precessar a requisição por conta de erro na API [ERRO NA CONTROLLER].'
+    message: 'Não foi possivel processar a requisição por conta de erro na API [ERRO NA CONTROLLER].'
 }
 
 const ERROR_NOT_FOUND = {
@@ -48,25 +48,42 @@ const ERROR_NOT_FOUND = {
 }
 
 //MENSAGEM DE SUCESSO
-const SUCESS_CREATED_ITEM = {
+const SUCCESS_CREATED_ITEM = {
     status: true,
     status_code: 201,
-    message: 'Registro inserido com secesso.'
+    message: 'Registro inserido com sucesso.'
 }
 
-const SUCESS_RESPONSE = {
+//GET
+const SUCCESS_RESPONSE = {
     status: true,
     status_code: 200
 }
 
+//PUT
+const SUCCESS_UPDATED_ITEM = {
+    status: true,
+    status_code: 200,
+    message: 'Registro atualizado com sucesso.'
+}
+
+//DELETE
+const SUCCESS_DELETED_ITEM = {
+    status: true,
+    status_code: 200,
+    message: 'Registro excluido com sucesso.'
+}
+
 
 module.exports = {
-    DEFAUT_MESSAGE,
+    DEFAULT_MESSAGE,
     ERROR_BAD_REQUEST,
-    SUCESS_CREATED_ITEM,
+    SUCCESS_CREATED_ITEM,
     ERROR_INTERNAL_SERVER_MODEL,
     ERROR_CONTENT_TYPE,
     ERROR_INTERNAL_SERVER_CONTROLLER,
     ERROR_NOT_FOUND,
-    SUCESS_RESPONSE
+    SUCCESS_RESPONSE,
+    SUCCESS_UPDATED_ITEM,
+    SUCCESS_DELETED_ITEM
 }

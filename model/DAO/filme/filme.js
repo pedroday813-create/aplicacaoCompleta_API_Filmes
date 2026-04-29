@@ -1,5 +1,5 @@
 /******************************************************************************************
- * objetivo: Arquivo responsavel pelo CRUDE no Banco de dados MySQL na tabela filmes
+ * objetivo: Arquivo responsavel pelo CRUD no Banco de dados MySQL na tabela filmes
  * data: 15/04/2026
  * Autor: Pedro Rodrigues Cruz
  * Versao: 1.0
@@ -12,7 +12,7 @@ const knex = require('knex')
 const knexconfig = require('../../database_config_knex/knexFile.js')
 
 
-//Crair a conexão com o banco de dados utilizando as configurações do knexfile
+//Criar a conexão com o banco de dados utilizando as configurações do knexfile
 const knexConex = knex(knexconfig.development)
 
 //Função para Inserir dados na tabela de filmes
@@ -43,6 +43,28 @@ const insertFilme = async function(filme){
 }
 //funcao para atualizar um filme existente na tabela
 const updateFilme = async function(filme){
+
+    try {
+            let sql =  `update tbl_filme set 
+	            nome = '${filme.nome}',
+                data_lancamento = '${filme.data_lancamento}',
+                dutacao = '${filme.duracao}',
+	            snopse = '${filme.snopse}',
+	            avaliacao = if('${filme.avaliacao}' = '', null, '${filme.avaliacao}'),
+                valor = '${filme.valor}',
+                capa = '${filme.capa}'
+                where id = ${filme.id};`
+            
+            let result = await knexConex.raw(sql)
+
+            if(result)
+                return true
+            else 
+                return false
+        
+        
+        } catch (error) {
+        }
 
 }
 
@@ -84,9 +106,20 @@ const selectByIdFilme = async function(id){
 
 }
 
-// função apra excluir um filme pelo id
+// função para excluir um filme pelo id
 const deleteFilme = async function(id){
+    try {
+        let result = await knexConex('tbl_filme').where('id', id).delete()
 
+        if(result > 0)
+            return true
+        else
+            return false
+
+    } catch (error) {
+        console.log(error)
+        return false
+    }
 }
 
 module.exports = {

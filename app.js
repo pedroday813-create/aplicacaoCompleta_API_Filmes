@@ -1,3 +1,4 @@
+
 const express = require('express')
 const cors = require('cors')
 const bodyParser = require('body-parser')
@@ -48,6 +49,32 @@ app.get('/v1/senai/locadora/filme/:id', async function(request, response) {
     response.json(result)
 })
 
+app.put('/v1/senai/locadora/filme/:id', bodyParserJson, async function(request, response) {
+
+    //recebe o conteudo dentro do body da requisição e armazena em uma variavel
+    let contentType = request.headers['content-type']
+
+    //recebe o ID do resgitro a ser atualizada
+    let id = request.params.id
+
+    //recebe o conteudo dentro do body da requisição e armazena em uma variavel
+    let dados = request.body
+
+    let result = await controllerFilme.atualizarFilme(dados, id, contentType)
+
+    response.status(result.status_code)
+    response.json(result)
+
+})
+
+app.delete('/v1/senai/locadora/filme/:id', async function(request, response) {
+    let id = request.params.id
+
+    let result = await controllerFilme.excluirFilme(id)
+
+    response.status(result.status_code)
+    response.json(result)
+})
 
 
 
