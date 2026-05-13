@@ -32,12 +32,11 @@ const insertFilme = async function(filme){
         let result = await knexConex('tbl_filme').insert(dadosFilme)
 
         if(result)
-            return true
+            return result[0].insertId //retorna o id do BD
         else
             return false
         
         } catch (error) {
-            console.log(error)
             return false
         }
 }
@@ -129,3 +128,5 @@ module.exports = {
     selectByIdFilme,
     deleteFilme
 }
+
+
