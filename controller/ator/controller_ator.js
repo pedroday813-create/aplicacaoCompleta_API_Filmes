@@ -75,3 +75,103 @@ const atualizarAtor = async function(dados, contentType) {
         return atualizarAtor.ERROR_INTERNAL_SERVER_CONTROLLER
     }
 }
+
+const listarAtor = async function(){
+    let message = JSON.parse(JSON.stringify(config_message))
+
+    try {
+        let resultDados = await modelAtor.selectAllFilme()
+
+        if(resultDados){
+            message.DEFAULT_MESSAGE.status = message.SUCCESS_REQUEST.status
+            message.DEFAULT_MESSAGE.status_code = message.SUCCESS_REQUEST.status_code
+            message.DEFAULT_MESSAGE.message = message.SUCCESS_REQUEST.message
+            message.DEFAULT_MESSAGE.response = resultDados
+
+            return message.DEFAULT_MESSAGE
+        }else{
+            return message.ERROR_NOT_FOUND_ITEM
+        }
+        
+    } catch (error) {
+        console.log(error)
+        return message.ERROR_INTERNAL_SERVER_CONTROLLER
+    }
+
+}
+
+const buscarAtor = async function(id){
+    let message = JSON.parse(JSON.stringify(config_message))
+
+    try {
+        let resultDados = await modelAtor.selectByIdAtor(id)
+
+        if(resultDados){
+            message.DEFAULT_MESSAGE.status = message.SUCCESS_REQUEST.status
+            message.DEFAULT_MESSAGE.status_code = message.SUCCESS_REQUEST.status_code
+            message.DEFAULT_MESSAGE.message = message.SUCCESS_REQUEST.message
+            message.DEFAULT_MESSAGE.response = resultDados
+
+            return message.DEFAULT_MESSAGE
+        }else{
+            return message.ERROR_NOT_FOUND_ITEM
+        }
+        
+    } catch (error) {
+        console.log(error)
+        return message.ERROR_INTERNAL_SERVER_CONTROLLER
+    }
+
+}
+
+const excluirAtor = async function(id){
+    let message = JSON.parse(JSON.stringify(config_message))
+
+    try {
+        let resultDados = await modelAtor.deleteAtor(id)
+
+        if(resultDados){
+            message.DEFAULT_MESSAGE.status = message.SUCCESS_DELETED_ITEM.status
+            message.DEFAULT_MESSAGE.status_code = message.SUCCESS_DELETED_ITEM.status_code
+            message.DEFAULT_MESSAGE.message = message.SUCCESS_DELETED_ITEM.message
+
+            return message.DEFAULT_MESSAGE
+        }else{
+            return message.ERROR_NOT_FOUND_ITEM
+        }
+        
+    } catch (error) {
+        console.log(error)
+        return message.ERROR_INTERNAL_SERVER_CONTROLLER
+    }
+}
+
+const validarAtor = async function(dados) {
+    let message = JSON.parse(JSON.stringify(config_message))
+
+    if (dados.nome == '' || dados.nome == undefined || dados.nome.length > 100) {
+        message.DEFAULT_MESSAGE.status = message.ERROR_INVALID_NAME.status
+        message.DEFAULT_MESSAGE.status_code = message.ERROR_INVALID_NAME.status_code
+        message.DEFAULT_MESSAGE.message = message.ERROR_INVALID_NAME.message
+
+        return message.DEFAULT_MESSAGE
+    } else if (dados.experiencia == '' || dados.experiencia == undefined || isNaN(dados.experiencia)) {
+        message.DEFAULT_MESSAGE.status = message.ERROR_INVALID_EXPERIENCIA.status
+        message.DEFAULT_MESSAGE.status_code = message.ERROR_INVALID_EXPERIENCIA.status_code
+        message.DEFAULT_MESSAGE.message = message.ERROR_INVALID_EXPERIENCIA.message
+
+        return message.DEFAULT_MESSAGE
+    } else {
+        return true
+    }
+
+}
+
+module.exports = {
+    InserirNovoAtor,
+    atualizarAtor,
+    listarAtor,
+    buscarAtor,
+    excluirAtor,
+    validarAtor
+}

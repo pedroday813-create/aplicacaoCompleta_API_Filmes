@@ -1,27 +1,19 @@
-
 const express = require('express')
 const cors = require('cors')
 const bodyParser = require('body-parser')
-
 //importe das controllers
 const controllerFilme = require('./controller/filme/controller_filme.js')
 const controllerCategoria = require('./controller/categoria/controller_categoria.js')
-
 const bodyParserJson = bodyParser.json() //Criando um objeto para manipular dados no body da API em formato JSON
-
 //criando um objeto para manipular o express
 const app = express()
-
 //conjunto de permissões a serem aplicadas no CORS da API
 const corsOptions = {
     origin: ['*'], // A origem da requisição, podendo ser o IP ou o * que siginifica que qualquer dominio pode acessar a API
     methods: 'GET, POST, PUT, DELETE, OPTIONS', //Versao que serao liberados para acessar a API (GET, POST, PUT, DELETE)
     allowedHeaders: ['Content-Type', 'Authorization'] //Tipos de cabeçalhos que serao aceitos pela API
 }
-
 app.use(cors(corsOptions)) //aplicando as regras de CORS na API
-
-
 app.post('/v1/senai/locadora/filme', bodyParserJson, async function(request, response) {
     //recebe o conteudo dentro do body da requisição e armazena em uma variavel
     let dados = request.body
@@ -123,8 +115,12 @@ app.delete('/v1/senai/locadora/categoria/:id', async function(request, response)
     response.json(result)
 })
 
+app.delete('/v1/senai/locadora/Ator/', async function(request, response) {
+    
 
+})
 
 app.listen(8080, function() {
     console.log('Servidor rodando na porta 8080')
-}) 
+})
+
