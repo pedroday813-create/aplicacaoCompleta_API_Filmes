@@ -26,7 +26,8 @@ const insertFilme = async function(filme){
             snopse: filme.snopse,
             avaliacao: filme.avaliacao,
             valor: filme.valor,
-            capa: filme.capa
+            capa: filme.capa,
+            id_classificacao: filme.id_classificacao
         }
 
         let result = await knexConex('tbl_filme').insert(dadosFilme)
@@ -51,7 +52,8 @@ const updateFilme = async function(filme){
 	            snopse = '${filme.snopse}',
 	            avaliacao = if('${filme.avaliacao}' = '', null, '${filme.avaliacao}'),
                 valor = '${filme.valor}',
-                capa = '${filme.capa}'
+                capa = '${filme.capa}',
+                id_classificacao = ${filme.id_classificacao},
                 where id = ${filme.id};`
             
             let result = await knexConex.raw(sql)

@@ -8,12 +8,16 @@
 const config_message = require('../modulo/configMessages.js')
 const filmeDAO = require('../../model/DAO/filme/filme.js')
 
+//import de arquivos de controller
+const controller_classificacao = require('../classificacao/controller_classificacao.js')
+
 
 
 //==============================================================================     PRINCIPAL      =================================================================================
 
 
-//funcao para inserir um novo filme no banco de dados
+//funcao para inserir um novo filme
+//  no banco de dados
 const inserirNovoFilme = async function(filme, contentType) {
 
     let message = JSON.parse(JSON.stringify(config_message))
@@ -111,6 +115,17 @@ const listarFilmes = async function() {
 
             //validacao para verificar se existe conteudo no array
             if(result.length > 0){
+
+                //recorre o array de filmes para normalizar os dados e retornar a resposta padronizada
+                for(filme of result){
+                    let resultClassificacao = await controller_classificacao.buscarClassificacao(filme.id.classificacao)
+
+                    if(resultClassificacao.status){
+                        filme.classificacao = classificacao.response.classificacao
+                    }
+
+                }
+
                 message.DEFAULT_MESSAGE.status = message.SUCCESS_RESPONSE.status
                 message.DEFAULT_MESSAGE.status_code = message.SUCCESS_RESPONSE.status_code
                 message.DEFAULT_MESSAGE.response.filmes = result
@@ -239,6 +254,12 @@ const validarDados = async function(filme) {
         message.ERROR_BAD_REQUEST.field = 'CAPA invalido'
         return message.ERROR_BAD_REQUEST
 
+
+        //validao para FK da classificacao
+    }else if((filme.id.classificacao == null || filme.id.classificacao == undefined || filme.id.classificacao == '' || isNaN(Number(filme.id.classificacao))) && campoFoiInformado(filme.id.classificacao)){
+        message.ERROR_BAD_REQUEST.field = 'ID CLASSIFICACAO invalido'
+        return message.ERROR_BAD_REQUEST
+        
     }else{
         filme.nome = nome
         filme.data_lancamento = dataLancamento

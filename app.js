@@ -4,6 +4,10 @@ const bodyParser = require('body-parser')
 //importe das controllers
 const controllerFilme = require('./controller/filme/controller_filme.js')
 const controllerCategoria = require('./controller/categoria/controller_categoria.js')
+const controllerAtor = require('./controller/ator/controller_ator.js')
+const controllerClassificacao = require('./controller/classificacao/controller_classificacao.js')
+const controllerIdade = require('./controller/idade/controller_idade.js')
+const controllerElenco = require('./controller/elenco/controller_elenco.js')
 const bodyParserJson = bodyParser.json() //Criando um objeto para manipular dados no body da API em formato JSON
 //criando um objeto para manipular o express
 const app = express()
@@ -115,9 +119,188 @@ app.delete('/v1/senai/locadora/categoria/:id', async function(request, response)
     response.json(result)
 })
 
-app.delete('/v1/senai/locadora/Ator/', async function(request, response) {
-    
+app.post('/v1/senai/locadora/ator', bodyParserJson, async function(request, response) {
+    let dados = request.body
+    let contentType = request.headers['content-type']
 
+    let result = await controllerAtor.inserirNovoAtor(dados, contentType)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.get('/v1/senai/locadora/ator', async function(request, response) {
+    let result = await controllerAtor.listarAtores()
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.get('/v1/senai/locadora/ator/:id', async function(request, response) {
+    let id = request.params.id
+
+    let result = await controllerAtor.buscarAtor(id)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.put('/v1/senai/locadora/ator/:id', bodyParserJson, async function(request, response) {
+    let contentType = request.headers['content-type']
+    let id = request.params.id
+    let dados = request.body
+
+    let result = await controllerAtor.atualizarAtor(dados, id, contentType)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.delete('/v1/senai/locadora/ator/:id', async function(request, response) {
+    let id = request.params.id
+
+    let result = await controllerAtor.excluirAtor(id)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.post('/v1/senai/locadora/classificacao', bodyParserJson, async function(request, response) {
+    let dados = request.body
+    let contentType = request.headers['content-type']
+
+    let result = await controllerClassificacao.inserirNovaClassificacao(dados, contentType)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.get('/v1/senai/locadora/classificacao', async function(request, response) {
+    let result = await controllerClassificacao.listarClassificacoes()
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.get('/v1/senai/locadora/classificacao/:id', async function(request, response) {
+    let id = request.params.id
+
+    let result = await controllerClassificacao.buscarClassificacao(id)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.put('/v1/senai/locadora/classificacao/:id', bodyParserJson, async function(request, response) {
+    let contentType = request.headers['content-type']
+    let id = request.params.id
+    let dados = request.body
+
+    let result = await controllerClassificacao.atualizarClassificacao(dados, id, contentType)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.delete('/v1/senai/locadora/classificacao/:id', async function(request, response) {
+    let id = request.params.id
+
+    let result = await controllerClassificacao.excluirClassificacao(id)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.post('/v1/senai/locadora/idade', bodyParserJson, async function(request, response) {
+    let dados = request.body
+    let contentType = request.headers['content-type']
+
+    let result = await controllerIdade.inserirNovaIdade(dados, contentType)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.get('/v1/senai/locadora/idade', async function(request, response) {
+    let result = await controllerIdade.listarIdades()
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.get('/v1/senai/locadora/idade/:id', async function(request, response) {
+    let id = request.params.id
+
+    let result = await controllerIdade.buscarIdade(id)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.put('/v1/senai/locadora/idade/:id', bodyParserJson, async function(request, response) {
+    let contentType = request.headers['content-type']
+    let id = request.params.id
+    let dados = request.body
+
+    let result = await controllerIdade.atualizarIdade(dados, id, contentType)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.delete('/v1/senai/locadora/idade/:id', async function(request, response) {
+    let id = request.params.id
+
+    let result = await controllerIdade.excluirIdade(id)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.post('/v1/senai/locadora/elenco', bodyParserJson, async function(request, response) {
+    let dados = request.body
+    let contentType = request.headers['content-type']
+
+    let result = await controllerElenco.inserirNovoElenco(dados, contentType)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.get('/v1/senai/locadora/elenco', async function(request, response) {
+    let result = await controllerElenco.listarElencos()
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.get('/v1/senai/locadora/elenco/:id', async function(request, response) {
+    let id = request.params.id
+
+    let result = await controllerElenco.buscarElenco(id)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.put('/v1/senai/locadora/elenco/:id', bodyParserJson, async function(request, response) {
+    let contentType = request.headers['content-type']
+    let id = request.params.id
+    let dados = request.body
+
+    let result = await controllerElenco.atualizarElenco(dados, id, contentType)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.delete('/v1/senai/locadora/elenco/:id', async function(request, response) {
+    let id = request.params.id
+
+    let result = await controllerElenco.excluirElenco(id)
+
+    response.status(result.status_code)
+    response.json(result)
 })
 
 app.listen(8080, function() {
