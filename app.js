@@ -8,6 +8,7 @@ const controllerAtor = require('./controller/ator/controller_ator.js')
 const controllerClassificacao = require('./controller/classificacao/controller_classificacao.js')
 const controllerIdade = require('./controller/idade/controller_idade.js')
 const controllerElenco = require('./controller/elenco/controller_elenco.js')
+const controllerFilmeAtor = require('./controller/filme_ator/controller_filme_ator.js')
 const bodyParserJson = bodyParser.json() //Criando um objeto para manipular dados no body da API em formato JSON
 //criando um objeto para manipular o express
 const app = express()
@@ -298,6 +299,70 @@ app.delete('/v1/senai/locadora/elenco/:id', async function(request, response) {
     let id = request.params.id
 
     let result = await controllerElenco.excluirElenco(id)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.post('/v1/senai/locadora/filme-ator', bodyParserJson, async function(request, response) {
+    let dados = request.body
+    let contentType = request.headers['content-type']
+
+    let result = await controllerFilmeAtor.inserirNovoFilmeAtor(dados, contentType)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.get('/v1/senai/locadora/filme-ator', async function(request, response) {
+    let result = await controllerFilmeAtor.listarFilmesAtores()
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.get('/v1/senai/locadora/filme-ator/:id', async function(request, response) {
+    let id = request.params.id
+
+    let result = await controllerFilmeAtor.buscarFilmeAtor(id)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.get('/v1/senai/locadora/filme-ator/filme/:idFilme', async function(request, response) {
+    let idFilme = request.params.idFilme
+
+    let result = await controllerFilmeAtor.buscarFilmeAtorPorFilme(idFilme)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.get('/v1/senai/locadora/filme-ator/ator/:idAtor', async function(request, response) {
+    let idAtor = request.params.idAtor
+
+    let result = await controllerFilmeAtor.buscarFilmeAtorPorAtor(idAtor)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.put('/v1/senai/locadora/filme-ator/:id', bodyParserJson, async function(request, response) {
+    let contentType = request.headers['content-type']
+    let id = request.params.id
+    let dados = request.body
+
+    let result = await controllerFilmeAtor.atualizarFilmeAtor(dados, id, contentType)
+
+    response.status(result.status_code)
+    response.json(result)
+})
+
+app.delete('/v1/senai/locadora/filme-ator/:id', async function(request, response) {
+    let id = request.params.id
+
+    let result = await controllerFilmeAtor.excluirFilmeAtor(id)
 
     response.status(result.status_code)
     response.json(result)
