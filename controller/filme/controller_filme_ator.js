@@ -19,6 +19,9 @@ const campoFoiInformado = function(valor){
 }
 
 const obterValorCampo = function(objeto, campos){
+    if(objeto == null || objeto == undefined)
+        return undefined
+
     for(let campo of campos){
         if(objeto[campo] !== undefined)
             return objeto[campo]
@@ -68,7 +71,6 @@ const inserirNovoFilmeAtor = async function(filmeAtor, contentType){
         }
 
     } catch (error) {
-        console.log(error)
         return message.ERROR_INTERNAL_SERVER_CONTROLLER
     }
 }
@@ -267,6 +269,12 @@ const excluirFilmeAtor = async function(id){
 
 const validarDados = async function(filmeAtor){
     let message = JSON.parse(JSON.stringify(config_message))
+
+    if(filmeAtor == null || typeof(filmeAtor) != 'object'){
+        message.ERROR_BAD_REQUEST.field = 'BODY invalido'
+        return message.ERROR_BAD_REQUEST
+    }
+
     let idFilme = normalizarInteiro(obterValorCampo(filmeAtor, ['id_filme', 'idFilme']))
     let idAtor = normalizarInteiro(obterValorCampo(filmeAtor, ['id_ator', 'idAtor']))
 
@@ -285,6 +293,7 @@ const validarDados = async function(filmeAtor){
 
 module.exports = {
     inserirNovoFilmeAtor,
+    inserirAtoresFilme: inserirNovoFilmeAtor,
     atualizarFilmeAtor,
     listarFilmesAtores,
     buscarFilmeAtor,

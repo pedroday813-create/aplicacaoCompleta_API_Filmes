@@ -203,6 +203,12 @@ const excluirAtor = async function(id){
 
 const validarDados = async function(ator){
     let message = JSON.parse(JSON.stringify(config_message))
+
+    if(ator == null || typeof(ator) != 'object'){
+        message.ERROR_BAD_REQUEST.field = 'BODY invalido'
+        return message.ERROR_BAD_REQUEST
+    }
+
     let nome = normalizarTexto(ator.nome)
     let experiencia = normalizarInteiro(ator.experiencia, false)
 

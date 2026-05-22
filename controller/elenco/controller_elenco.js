@@ -191,6 +191,12 @@ const excluirElenco = async function(id){
 
 const validarDados = async function(elenco){
     let message = JSON.parse(JSON.stringify(config_message))
+
+    if(elenco == null || typeof(elenco) != 'object'){
+        message.ERROR_BAD_REQUEST.field = 'BODY invalido'
+        return message.ERROR_BAD_REQUEST
+    }
+
     let nome = normalizarTexto(elenco.nome)
 
     if(nome == null || nome.length > 100){

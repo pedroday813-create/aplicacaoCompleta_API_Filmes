@@ -264,6 +264,12 @@ create table tbl_classificacao (
     nota int
 );
 
+alter table tbl_filme
+	add column id_classificacao int,
+    add constraint fk_filme_classificacao
+		foreign key (id_classificacao)
+        references tbl_classificacao(id);
+
 create table tbl_idade (
 id int not null primary key auto_increment,
 idade_apropriada int not null
@@ -278,6 +284,18 @@ experiencia int
 create table tbl_elenco (
 id int not null primary key auto_increment,
 nome varchar(100)
+);
+
+create table tbl_filme_ator (
+	id int not null primary key auto_increment,
+    id_filme int not null,
+    id_ator int not null,
+    constraint fk_filme_ator_filme
+		foreign key (id_filme)
+        references tbl_filme(id),
+    constraint fk_filme_ator_ator
+		foreign key (id_ator)
+        references tbl_ator(id)
 );
        
        

@@ -196,6 +196,12 @@ const excluirIdade = async function(id){
 
 const validarDados = async function(idade){
     let message = JSON.parse(JSON.stringify(config_message))
+
+    if(idade == null || typeof(idade) != 'object'){
+        message.ERROR_BAD_REQUEST.field = 'BODY invalido'
+        return message.ERROR_BAD_REQUEST
+    }
+
     let idadeApropriada = normalizarInteiro(idade.idade_apropriada)
 
     if(idadeApropriada == null){

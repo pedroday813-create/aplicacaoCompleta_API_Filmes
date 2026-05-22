@@ -26,14 +26,16 @@ const insertFilme = async function(filme){
             snopse: filme.snopse,
             avaliacao: filme.avaliacao,
             valor: filme.valor,
-            capa: filme.capa,
-            id_classificacao: filme.id_classificacao
+            capa: filme.capa
         }
+
+        if(filme.id_classificacao)
+            dadosFilme.id_classificacao = filme.id_classificacao
 
         let result = await knexConex('tbl_filme').insert(dadosFilme)
 
         if(result)
-            return result[0].insertId //retorna o id do BD
+            return result[0] //retorna o id do BD
         else
             return false
         
@@ -45,26 +47,32 @@ const insertFilme = async function(filme){
 const updateFilme = async function(filme){
 
     try {
-            let sql =  `update tbl_filme set 
-	            nome = '${filme.nome}',
-                data_lancamento = '${filme.data_lancamento}',
-                dutacao = '${filme.duracao}',
-	            snopse = '${filme.snopse}',
-	            avaliacao = if('${filme.avaliacao}' = '', null, '${filme.avaliacao}'),
-                valor = '${filme.valor}',
-                capa = '${filme.capa}',
-                id_classificacao = ${filme.id_classificacao},
-                where id = ${filme.id};`
-            
-            let result = await knexConex.raw(sql)
+            let dadosFilme = {
+                nome: filme.nome,
+                data_lancamento: filme.data_lancamento,
+                dutacao: filme.duracao,
+                snopse: filme.snopse,
+                avaliacao: filme.avaliacao,
+                valor: filme.valor,
+                capa: filme.capa
+            }
 
-            if(result)
+            if(filme.id_classificacao)
+                dadosFilme.id_classificacao = filme.id_classificacao
+
+            let result = await knexConex('tbl_filme')
+                .where('id', filme.id)
+                .update(dadosFilme)
+
+            if(result > 0)
                 return true
             else 
                 return false
         
         
         } catch (error) {
+            console.log(error)
+            return false
         }
 
 }

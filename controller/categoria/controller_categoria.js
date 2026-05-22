@@ -203,6 +203,12 @@ const excluirCategoria = async function(id){
 
 const validarDados = async function(categoria){
     let message = JSON.parse(JSON.stringify(config_message))
+
+    if(categoria == null || typeof(categoria) != 'object'){
+        message.ERROR_BAD_REQUEST.field = 'BODY invalido'
+        return message.ERROR_BAD_REQUEST
+    }
+
     let nome = normalizarTexto(categoria.nome)
     let quantidade = normalizarInteiro(categoria.quantidade)
 

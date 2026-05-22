@@ -196,6 +196,12 @@ const excluirClassificacao = async function(id){
 
 const validarDados = async function(classificacao){
     let message = JSON.parse(JSON.stringify(config_message))
+
+    if(classificacao == null || typeof(classificacao) != 'object'){
+        message.ERROR_BAD_REQUEST.field = 'BODY invalido'
+        return message.ERROR_BAD_REQUEST
+    }
+
     let nota = normalizarInteiro(classificacao.nota, false)
 
     if(nota == null){

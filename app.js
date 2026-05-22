@@ -8,7 +8,7 @@ const controllerAtor = require('./controller/ator/controller_ator.js')
 const controllerClassificacao = require('./controller/classificacao/controller_classificacao.js')
 const controllerIdade = require('./controller/idade/controller_idade.js')
 const controllerElenco = require('./controller/elenco/controller_elenco.js')
-const controllerFilmeAtor = require('./controller/filme_ator/controller_filme_ator.js')
+const controllerFilmeAtor = require('./controller/filme/controller_filme_ator.js')
 const bodyParserJson = bodyParser.json() //Criando um objeto para manipular dados no body da API em formato JSON
 //criando um objeto para manipular o express
 const app = express()
@@ -304,7 +304,7 @@ app.delete('/v1/senai/locadora/elenco/:id', async function(request, response) {
     response.json(result)
 })
 
-app.post('/v1/senai/locadora/filme-ator', bodyParserJson, async function(request, response) {
+app.post('/v1/senai/locadora/filme_ator', bodyParserJson, async function(request, response) {
     let dados = request.body
     let contentType = request.headers['content-type']
 
@@ -314,14 +314,14 @@ app.post('/v1/senai/locadora/filme-ator', bodyParserJson, async function(request
     response.json(result)
 })
 
-app.get('/v1/senai/locadora/filme-ator', async function(request, response) {
+app.get('/v1/senai/locadora/filme_ator', async function(request, response) {
     let result = await controllerFilmeAtor.listarFilmesAtores()
 
     response.status(result.status_code)
     response.json(result)
 })
 
-app.get('/v1/senai/locadora/filme-ator/:id', async function(request, response) {
+app.get('/v1/senai/locadora/filme_ator/:id', async function(request, response) {
     let id = request.params.id
 
     let result = await controllerFilmeAtor.buscarFilmeAtor(id)
@@ -330,7 +330,7 @@ app.get('/v1/senai/locadora/filme-ator/:id', async function(request, response) {
     response.json(result)
 })
 
-app.get('/v1/senai/locadora/filme-ator/filme/:idFilme', async function(request, response) {
+app.get('/v1/senai/locadora/filme_ator/filme/:idFilme', async function(request, response) {
     let idFilme = request.params.idFilme
 
     let result = await controllerFilmeAtor.buscarFilmeAtorPorFilme(idFilme)
@@ -339,7 +339,7 @@ app.get('/v1/senai/locadora/filme-ator/filme/:idFilme', async function(request, 
     response.json(result)
 })
 
-app.get('/v1/senai/locadora/filme-ator/ator/:idAtor', async function(request, response) {
+app.get('/v1/senai/locadora/filme_ator/ator/:idAtor', async function(request, response) {
     let idAtor = request.params.idAtor
 
     let result = await controllerFilmeAtor.buscarFilmeAtorPorAtor(idAtor)
@@ -348,7 +348,7 @@ app.get('/v1/senai/locadora/filme-ator/ator/:idAtor', async function(request, re
     response.json(result)
 })
 
-app.put('/v1/senai/locadora/filme-ator/:id', bodyParserJson, async function(request, response) {
+app.put('/v1/senai/locadora/filme_ator/:id', bodyParserJson, async function(request, response) {
     let contentType = request.headers['content-type']
     let id = request.params.id
     let dados = request.body
@@ -359,7 +359,7 @@ app.put('/v1/senai/locadora/filme-ator/:id', bodyParserJson, async function(requ
     response.json(result)
 })
 
-app.delete('/v1/senai/locadora/filme-ator/:id', async function(request, response) {
+app.delete('/v1/senai/locadora/filme_ator/:id', async function(request, response) {
     let id = request.params.id
 
     let result = await controllerFilmeAtor.excluirFilmeAtor(id)
@@ -368,7 +368,28 @@ app.delete('/v1/senai/locadora/filme-ator/:id', async function(request, response
     response.json(result)
 })
 
+app.use(function(request, response) {
+    response.status(404)
+    response.json({
+        status: false,
+        status_code: 404,
+        message: 'Endpoint nao encontrado.'
+    })
+})
+
+app.use(function(error, request, response, next) {
+    if(error){
+        response.status(400)
+        response.json({
+            status: false,
+            status_code: 400,
+            message: 'A requisicao enviada nao esta em um formato valido.'
+        })
+    }else{
+        next()
+    }
+})
+
 app.listen(8080, function() {
     console.log('Servidor rodando na porta 8080')
 })
-
