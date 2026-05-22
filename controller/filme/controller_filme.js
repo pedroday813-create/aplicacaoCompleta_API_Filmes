@@ -137,7 +137,7 @@ const inserirNovoFilme = async function(filme, contentType) {
                             }
 
                             if (!resultInserirFilmeAtor) {
-                                console.log(`Erro ao inserir relação entre filme ${filme.id} e ator ${ator.id}`)
+                                return message.SUCCESS_CREATED_ITEM_WARNING
                                 
                             }
 
