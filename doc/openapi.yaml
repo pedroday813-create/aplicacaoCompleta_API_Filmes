@@ -1,158 +1,1338 @@
 openapi: 3.0.3
 info:
-  title: Projeto de filme - Senai Jandira
-  description: API destinada ao controle de filmes
-  termsOfService: http://swagger.io/terms/
+  title: API Locadora de Filmes - SENAI
+  description: Documentacao dos endpoints da API para controle de filmes, categorias, atores, classificacoes, idades, elencos e relacionamentos filme/ator.
   version: 1.0.0
-externalDocs:
-  description: Find out more about Swagger
-  url: http://swagger.io
 servers:
-  - url: http://
+  - url: http://localhost:8080
+    description: Servidor local
+tags:
+  - name: Filmes
+    description: Operacoes de cadastro e consulta de filmes
+  - name: Categorias
+    description: Operacoes de cadastro e consulta de categorias
+  - name: Atores
+    description: Operacoes de cadastro e consulta de atores
+  - name: Classificacoes
+    description: Operacoes de cadastro e consulta de classificacoes
+  - name: Idades
+    description: Operacoes de cadastro e consulta de idades apropriadas
+  - name: Elencos
+    description: Operacoes de cadastro e consulta de elencos
+  - name: FilmeAtor
+    description: Operacoes de relacionamento entre filmes e atores
+
 paths:
   /v1/senai/locadora/filme:
     post:
       tags:
-        - filme
-      summary: Adiciona um novo Filme
-      description: Adiciona filme
+        - Filmes
+      summary: Cadastra um filme
+      operationId: inserirFilme
       requestBody:
-        description: JSON com as informações do filme a ser adicionado
+        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/filme'
-        required: true
+              $ref: '#/components/schemas/FilmeInput'
+            example:
+              nome: Filme Exemplo
+              data_lancamento: '2026-05-07'
+              duracao: '01:45:00'
+              sinopse: Sinopse do filme.
+              avaliacao: 3.5
+              valor: 51.25
+              capa: http://imagem.jpg
+              id_classificacao: 1
       responses:
         '201':
-          description: Successful operation
-        '400':
-          description: Invalid input
-    get:
-      tags:
-        - filme
-      summary: Lista todos os filmes registrados no sistema
-      description: Listagem de todos os filmes registrados no sistema
-      responses:
-        '200':
-          description: successful operation
+          description: Filme cadastrado com sucesso.
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/filme'          
-           
-        '404':
-          description: Not Found
-  /v1/senai/locadora/filme:
+                $ref: '#/components/schemas/FilmeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
     get:
       tags:
-        - 
-      summary: Busca um aluno prlo ID
-      description: Retorna um aluno pelo ID
+        - Filmes
+      summary: Lista todos os filmes
+      operationId: listarFilmes
+      responses:
+        '200':
+          description: Lista de filmes retornada com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilmesResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /v1/senai/locadora/filme/{id}:
+    get:
+      tags:
+        - Filmes
+      summary: Busca um filme por ID
+      operationId: buscarFilme
       parameters:
-        - name: id
-          in: path
-          description: ID of pet to return
-          required: true
-          schema:
-            type: integer
-            format: int64
+        - $ref: '#/components/parameters/Id'
       responses:
         '200':
-          description: successful operation
+          description: Filme encontrado.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Aluno'          
+                $ref: '#/components/schemas/FilmeResponse'
         '400':
-          description: Invalid ID supplied
+          $ref: '#/components/responses/BadRequest'
         '404':
-          description: Pet not found
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
     put:
       tags:
-        - aluno
-      summary: Update an existing pet
-      description: Update an existing pet by Id
+        - Filmes
+      summary: Atualiza um filme por ID
+      operationId: atualizarFilme
       parameters:
-        - name: id
-          in: path
-          description: ID of pet to return
-          required: true
-          schema:
-            type: integer
-            format: int64
+        - $ref: '#/components/parameters/Id'
       requestBody:
-        description: Update an existent pet in the store
+        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Aluno'
-        required: true
+              $ref: '#/components/schemas/FilmeInput'
       responses:
         '200':
-          description: Successful operation
+          $ref: '#/components/responses/Updated'
         '400':
-          description: Invalid ID supplied
+          $ref: '#/components/responses/BadRequest'
         '404':
-          description: Pet not found
-       
+          $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
     delete:
       tags:
-        - aluno
-      summary: Delete aluno
-      description: Excluir um aluno
+        - Filmes
+      summary: Exclui um filme por ID
+      operationId: excluirFilme
       parameters:
-        - name: id
-          in: path
-          description: ID of pet to return
-          required: true
-          schema:
-            type: integer
-            format: int64
+        - $ref: '#/components/parameters/Id'
       responses:
         '200':
-          description: successful operation
+          $ref: '#/components/responses/Deleted'
         '400':
-          description: Invalid ID supplied
+          $ref: '#/components/responses/BadRequest'
         '404':
-          description: Pet not found
-  
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /v1/senai/locadora/categoria:
+    post:
+      tags:
+        - Categorias
+      summary: Cadastra uma categoria
+      operationId: inserirCategoria
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoriaInput'
+      responses:
+        '201':
+          description: Categoria cadastrada com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoriaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+        - Categorias
+      summary: Lista todas as categorias
+      operationId: listarCategorias
+      responses:
+        '200':
+          description: Lista de categorias retornada com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoriasResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /v1/senai/locadora/categoria/{id}:
+    get:
+      tags:
+        - Categorias
+      summary: Busca uma categoria por ID
+      operationId: buscarCategoria
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Categoria encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoriaResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+        - Categorias
+      summary: Atualiza uma categoria por ID
+      operationId: atualizarCategoria
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoriaInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/Updated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+        - Categorias
+      summary: Exclui uma categoria por ID
+      operationId: excluirCategoria
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/Deleted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /v1/senai/locadora/ator:
+    post:
+      tags:
+        - Atores
+      summary: Cadastra um ator
+      operationId: inserirAtor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtorInput'
+      responses:
+        '201':
+          description: Ator cadastrado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtorResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+        - Atores
+      summary: Lista todos os atores
+      operationId: listarAtores
+      responses:
+        '200':
+          description: Lista de atores retornada com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtoresResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /v1/senai/locadora/ator/{id}:
+    get:
+      tags:
+        - Atores
+      summary: Busca um ator por ID
+      operationId: buscarAtor
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Ator encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtorResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+        - Atores
+      summary: Atualiza um ator por ID
+      operationId: atualizarAtor
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtorInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/Updated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+        - Atores
+      summary: Exclui um ator por ID
+      operationId: excluirAtor
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/Deleted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /v1/senai/locadora/classificacao:
+    post:
+      tags:
+        - Classificacoes
+      summary: Cadastra uma classificacao
+      operationId: inserirClassificacao
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassificacaoInput'
+      responses:
+        '201':
+          description: Classificacao cadastrada com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassificacaoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+        - Classificacoes
+      summary: Lista todas as classificacoes
+      operationId: listarClassificacoes
+      responses:
+        '200':
+          description: Lista de classificacoes retornada com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassificacoesResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /v1/senai/locadora/classificacao/{id}:
+    get:
+      tags:
+        - Classificacoes
+      summary: Busca uma classificacao por ID
+      operationId: buscarClassificacao
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Classificacao encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassificacaoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+        - Classificacoes
+      summary: Atualiza uma classificacao por ID
+      operationId: atualizarClassificacao
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassificacaoInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/Updated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+        - Classificacoes
+      summary: Exclui uma classificacao por ID
+      operationId: excluirClassificacao
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/Deleted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /v1/senai/locadora/idade:
+    post:
+      tags:
+        - Idades
+      summary: Cadastra uma idade apropriada
+      operationId: inserirIdade
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdadeInput'
+      responses:
+        '201':
+          description: Idade cadastrada com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdadeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+        - Idades
+      summary: Lista todas as idades apropriadas
+      operationId: listarIdades
+      responses:
+        '200':
+          description: Lista de idades retornada com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdadesResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /v1/senai/locadora/idade/{id}:
+    get:
+      tags:
+        - Idades
+      summary: Busca uma idade por ID
+      operationId: buscarIdade
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Idade encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdadeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+        - Idades
+      summary: Atualiza uma idade por ID
+      operationId: atualizarIdade
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdadeInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/Updated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+        - Idades
+      summary: Exclui uma idade por ID
+      operationId: excluirIdade
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/Deleted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /v1/senai/locadora/elenco:
+    post:
+      tags:
+        - Elencos
+      summary: Cadastra um elenco
+      operationId: inserirElenco
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ElencoInput'
+      responses:
+        '201':
+          description: Elenco cadastrado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ElencoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+        - Elencos
+      summary: Lista todos os elencos
+      operationId: listarElencos
+      responses:
+        '200':
+          description: Lista de elencos retornada com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ElencosResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /v1/senai/locadora/elenco/{id}:
+    get:
+      tags:
+        - Elencos
+      summary: Busca um elenco por ID
+      operationId: buscarElenco
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Elenco encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ElencoResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+        - Elencos
+      summary: Atualiza um elenco por ID
+      operationId: atualizarElenco
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ElencoInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/Updated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+        - Elencos
+      summary: Exclui um elenco por ID
+      operationId: excluirElenco
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/Deleted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /v1/senai/locadora/filme_ator:
+    post:
+      tags:
+        - FilmeAtor
+      summary: Cadastra relacionamento entre filme e ator
+      operationId: inserirFilmeAtor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilmeAtorInput'
+      responses:
+        '201':
+          description: Relacionamento cadastrado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilmeAtorResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    get:
+      tags:
+        - FilmeAtor
+      summary: Lista todos os relacionamentos filme/ator
+      operationId: listarFilmesAtores
+      responses:
+        '200':
+          description: Lista de relacionamentos retornada com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilmesAtoresResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /v1/senai/locadora/filme_ator/{id}:
+    get:
+      tags:
+        - FilmeAtor
+      summary: Busca relacionamento filme/ator por ID
+      operationId: buscarFilmeAtor
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Relacionamento encontrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilmeAtorResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+        - FilmeAtor
+      summary: Atualiza relacionamento filme/ator por ID
+      operationId: atualizarFilmeAtor
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilmeAtorInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/Updated'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+        - FilmeAtor
+      summary: Exclui relacionamento filme/ator por ID
+      operationId: excluirFilmeAtor
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/Deleted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /v1/senai/locadora/filme_ator/filme/{idFilme}:
+    get:
+      tags:
+        - FilmeAtor
+      summary: Lista relacionamentos de um filme
+      operationId: buscarFilmeAtorPorFilme
+      parameters:
+        - name: idFilme
+          in: path
+          required: true
+          description: ID do filme.
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Relacionamentos do filme retornados com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilmesAtoresResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /v1/senai/locadora/filme_ator/ator/{idAtor}:
+    get:
+      tags:
+        - FilmeAtor
+      summary: Lista relacionamentos de um ator
+      operationId: buscarFilmeAtorPorAtor
+      parameters:
+        - name: idAtor
+          in: path
+          required: true
+          description: ID do ator.
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Relacionamentos do ator retornados com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilmesAtoresResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 
 components:
-  schemas:
-    Aluno:
-      required:
-        - nome
-      type: object
-      properties:
-        id:
-          type: integer
-        nome:
-          type: string
-        celular:
-          type: string
-        email:
-          type: string
-    Filme:
-      required:
-        - nome
-      type: object
-      properties:
-        id:
-          type: integer
-        nome:
-          type: string
-        celular:
-          type: string
-        email:
-          type: string
-  requestBodies:
-    Aluno:
-      description: Objeto que deve ser enviado no Body das requisicoes
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: ID do registro.
+      schema:
+        type: integer
+        minimum: 1
+
+  responses:
+    BadRequest:
+      description: Dados invalidos enviados na requisicao.
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Aluno'
-    
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: false
+            status_code: 400
+            message: Os dados enviados na requisicao nao estao corretos.
+            field: '[ID] Invalido'
+    NotFound:
+      description: Nenhum registro encontrado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: false
+            status_code: 404
+            message: nao foi encontrado nenhum dado para retorno
+    UnsupportedMediaType:
+      description: Content-Type diferente de application/json.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            status: false
+            status_code: 415
+            message: O tipo de conteudo enviado na requisicao nao e suportado pela API, Apenas Json e permitido.
+    InternalServerError:
+      description: Erro interno ao processar a requisicao.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Updated:
+      description: Registro atualizado com sucesso.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SuccessMessageResponse'
+          example:
+            api_description: API ira gerenciar o controle de filmes
+            development: Desenvolvido por Pedro Rodrigues Cruz
+            version: 1.0.4.26
+            status: true
+            status_code: 200
+            message: Registro atualizado com sucesso.
+            response: {}
+    Deleted:
+      description: Registro excluido com sucesso.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SuccessMessageResponse'
+          example:
+            api_description: API ira gerenciar o controle de filmes
+            development: Desenvolvido por Pedro Rodrigues Cruz
+            version: 1.0.4.26
+            status: true
+            status_code: 200
+            message: Registro excluido com sucesso.
+            response: {}
+
+  schemas:
+    ApiEnvelope:
+      type: object
+      properties:
+        api_description:
+          type: string
+          example: API ira gerenciar o controle de filmes
+        development:
+          type: string
+          example: Desenvolvido por Pedro Rodrigues Cruz
+        version:
+          type: string
+          example: 1.0.4.26
+        status:
+          type: boolean
+        status_code:
+          type: integer
+        message:
+          type: string
+        response:
+          type: object
+
+    SuccessMessageResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: boolean
+          example: false
+        status_code:
+          type: integer
+          example: 400
+        message:
+          type: string
+        field:
+          type: string
+
+    Filme:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          maxLength: 80
+          example: Filme Exemplo
+        data_lancamento:
+          type: string
+          format: date
+          example: '2026-05-07'
+        dutacao:
+          type: string
+          description: Campo retornado pelo banco de dados para duracao.
+          example: '01:45:00'
+        duracao:
+          type: string
+          description: Campo aceito no corpo da requisicao.
+          example: '01:45:00'
+        snopse:
+          type: string
+          example: Sinopse do filme.
+        sinopse:
+          type: string
+          description: Campo alternativo aceito no corpo da requisicao.
+          example: Sinopse do filme.
+        avaliacao:
+          type: number
+          nullable: true
+          format: float
+          example: 3.5
+        valor:
+          type: number
+          format: float
+          example: 51.25
+        capa:
+          type: string
+          nullable: true
+          maxLength: 255
+          example: http://imagem.jpg
+        id_classificacao:
+          type: integer
+          nullable: true
+          example: 1
+        classificacao:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/Classificacao'
+
+    FilmeInput:
+      type: object
+      required:
+        - nome
+        - data_lancamento
+        - duracao
+        - sinopse
+        - valor
+      properties:
+        nome:
+          type: string
+          maxLength: 80
+        data_lancamento:
+          type: string
+          format: date
+        duracao:
+          type: string
+          description: Formato HH:mm ou HH:mm:ss.
+          example: '01:45:00'
+        sinopse:
+          type: string
+          description: Tambem e aceito o campo snopse.
+        avaliacao:
+          type: number
+          nullable: true
+          format: float
+        valor:
+          type: number
+          format: float
+        capa:
+          type: string
+          nullable: true
+          maxLength: 255
+        id_classificacao:
+          type: integer
+          nullable: true
+        atores:
+          type: array
+          description: Lista opcional de atores para relacionar ao filme.
+          items:
+            type: object
+            required:
+              - id
+            properties:
+              id:
+                type: integer
+
+    Categoria:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          maxLength: 20
+          example: Acao
+        quantidade:
+          type: integer
+          example: 10
+
+    CategoriaInput:
+      type: object
+      required:
+        - nome
+        - quantidade
+      properties:
+        nome:
+          type: string
+          maxLength: 20
+        quantidade:
+          type: integer
+
+    Ator:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          maxLength: 15
+          example: Maria Silva
+        experiencia:
+          type: integer
+          nullable: true
+          example: 5
+
+    AtorInput:
+      type: object
+      required:
+        - nome
+        - experiencia
+      properties:
+        nome:
+          type: string
+          maxLength: 15
+        experiencia:
+          type: integer
+
+    Classificacao:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nota:
+          type: integer
+          nullable: true
+          example: 10
+
+    ClassificacaoInput:
+      type: object
+      required:
+        - nota
+      properties:
+        nota:
+          type: integer
+
+    Idade:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        idade_apropriada:
+          type: integer
+          example: 12
+
+    IdadeInput:
+      type: object
+      required:
+        - idade_apropriada
+      properties:
+        idade_apropriada:
+          type: integer
+
+    Elenco:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nome:
+          type: string
+          maxLength: 100
+          example: Elenco Principal
+
+    ElencoInput:
+      type: object
+      required:
+        - nome
+      properties:
+        nome:
+          type: string
+          maxLength: 100
+
+    FilmeAtor:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        id_filme:
+          type: integer
+          example: 1
+        id_ator:
+          type: integer
+          example: 2
+
+    FilmeAtorInput:
+      type: object
+      required:
+        - id_filme
+        - id_ator
+      properties:
+        id_filme:
+          type: integer
+          description: Tambem e aceito o campo idFilme.
+        id_ator:
+          type: integer
+          description: Tambem e aceito o campo idAtor.
+
+    FilmeResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            response:
+              type: object
+              properties:
+                filme:
+                  $ref: '#/components/schemas/Filme'
+
+    FilmesResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            response:
+              type: object
+              properties:
+                filmes:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Filme'
+
+    CategoriaResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            response:
+              type: object
+              properties:
+                categoria:
+                  $ref: '#/components/schemas/Categoria'
+
+    CategoriasResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            response:
+              type: object
+              properties:
+                categorias:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Categoria'
+
+    AtorResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            response:
+              type: object
+              properties:
+                ator:
+                  $ref: '#/components/schemas/Ator'
+
+    AtoresResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            response:
+              type: object
+              properties:
+                atores:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Ator'
+
+    ClassificacaoResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            response:
+              type: object
+              properties:
+                classificacao:
+                  $ref: '#/components/schemas/Classificacao'
+
+    ClassificacoesResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            response:
+              type: object
+              properties:
+                classificacoes:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Classificacao'
+
+    IdadeResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            response:
+              type: object
+              properties:
+                idade:
+                  $ref: '#/components/schemas/Idade'
+
+    IdadesResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            response:
+              type: object
+              properties:
+                idades:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Idade'
+
+    ElencoResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            response:
+              type: object
+              properties:
+                elenco:
+                  $ref: '#/components/schemas/Elenco'
+
+    ElencosResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            response:
+              type: object
+              properties:
+                elencos:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Elenco'
+
+    FilmeAtorResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            response:
+              type: object
+              properties:
+                filme_ator:
+                  $ref: '#/components/schemas/FilmeAtor'
+
+    FilmesAtoresResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiEnvelope'
+        - type: object
+          properties:
+            response:
+              type: object
+              properties:
+                filmes_atores:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/FilmeAtor'
